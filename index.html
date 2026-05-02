@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>54jingyi｜用 Claude 找出你的品牌定位 輪播貼文</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#EDEAE3;
+    --olive:#3D4F2A;
+    --olive-deep:#2E3D1F;
+    --ink:#1F2418;
+    --gold:#C9A961;
+    --serif:'Noto Serif TC', serif;
+    --sans:'Noto Sans TC', sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--sans);
+    background:#D9D5CC;
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:32px 16px;color:var(--ink);
+  }
+
+  .ig-frame{
+    width:440px;background:#fff;border-radius:18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.18);
+    overflow:hidden;border:1px solid #e6e2d8;
+  }
+  .ig-header{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 14px;border-bottom:1px solid #efece4;
+  }
+  .ig-avatar-small{
+    width:34px;height:34px;border-radius:50%;
+    background:#cdd0c2 url('./assets/case-3.jpg.png') center/cover;
+    border:1px solid #e6e2d8;
+  }
+  .ig-meta{display:flex;flex-direction:column;line-height:1.2;}
+  .ig-meta .name{font-weight:600;font-size:13px;}
+  .ig-meta .sub{font-size:11px;color:#888;}
+  .ig-dots{margin-left:auto;color:#666;font-size:18px;letter-spacing:2px;}
+
+  .carousel{
+    position:relative;width:400px;height:500px;
+    margin:10px auto;overflow:hidden;border-radius:8px;
+    user-select:none;
+  }
+  .track{
+    display:flex;width:100%;height:100%;
+    transition:transform .45s cubic-bezier(.22,.7,.25,1);
+    will-change:transform;
+  }
+  .slide{
+    flex:0 0 100%;width:400px;height:500px;
+    position:relative;padding:24px 30px 60px;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  .slide.bg-cream{background:var(--cream);color:var(--ink);}
+  .slide.bg-olive{background:var(--olive);color:var(--cream);}
+
+  .topbar{
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:6px;
+  }
+  .topbar .avatar{
+    width:26px;height:26px;border-radius:50%;
+    background:#cdd0c2 url('./assets/case-3.jpg.png') center/cover;
+    border:1.5px solid currentColor;
+    flex-shrink:0;
+  }
+  .topbar .handle{
+    font-family:var(--sans);font-weight:500;
+    font-size:13px;letter-spacing:.5px;
+    opacity:.95;
+  }
+
+  /* === eyebrow 邊框條（含章節標籤 + 頁碼） === */
+  .eyebrow-strip{
+    display:flex;justify-content:space-between;align-items:center;
+    border:1px solid currentColor;
+    border-radius:3px;
+    padding:5px 14px;
+    margin-top:6px;margin-bottom:18px;
+    opacity:.55;
+  }
+  .eyebrow-label{
+    font-family:var(--sans);font-size:11.5px;
+    letter-spacing:2.5px;font-weight:500;
+  }
+  .eyebrow-page{
+    font-family:var(--sans);font-size:11.5px;
+    letter-spacing:1.5px;
+  }
+
+  .body{
+    flex:1;display:flex;flex-direction:column;
+    justify-content:flex-start;
+  }
+  .h1{
+    font-family:var(--serif);font-weight:700;
+    font-size:22px;line-height:1.5;letter-spacing:.3px;
+    margin-bottom:18px;
+  }
+
+  .hl{
+    font-family:var(--serif);font-weight:700;
+    line-height:1.4;
+  }
+
+  .p{
+    font-family:var(--serif);
+    font-size:14px;line-height:1.85;letter-spacing:.3px;
+    margin-bottom:13px;opacity:.92;
+  }
+
+  .quote{
+    margin-top:auto;margin-bottom:6px;
+    padding-left:12px;
+    border-left:2px solid currentColor;
+    font-family:var(--serif);font-weight:700;
+    font-size:15px;line-height:1.7;
+    letter-spacing:.5px;
+  }
+  .quote.quote-sm{
+    font-size:13px;line-height:1.6;
+    letter-spacing:.3px;margin-top:10px;
+  }
+
+  /* === 封面 === */
+  .cover-eyebrow{
+    font-family:var(--sans);font-size:12px;
+    letter-spacing:3px;opacity:.55;
+    margin-top:18px;margin-bottom:18px;
+  }
+  .cover-h{
+    font-family:var(--serif);font-weight:700;
+    font-size:36px;line-height:1.3;letter-spacing:.5px;
+    margin-bottom:24px;
+  }
+  .cover-sub{
+    font-family:var(--serif);
+    font-size:14px;line-height:1.95;
+    margin-bottom:auto;opacity:.7;
+  }
+  .cover-foot{
+    font-family:var(--serif);
+    font-size:12px;letter-spacing:3px;
+    opacity:.5;
+  }
+
+  /* === 步驟 3 上的細分隔線 === */
+  .divider-line{
+    width:32px;height:1px;background:currentColor;
+    opacity:.35;margin:6px 0 12px;
+  }
+
+  /* === PROMPT 結構卡片 === */
+  .prompt-box{
+    border:1px solid currentColor;
+    border-radius:8px;
+    padding:12px 16px;
+    margin:6px 0 14px;
+    opacity:.95;
+  }
+  .prompt-eyebrow{
+    font-family:var(--sans);font-size:10.5px;
+    letter-spacing:2px;opacity:.55;
+    margin-bottom:8px;
+  }
+  .prompt-text{
+    font-family:var(--serif);font-size:12.8px;
+    line-height:1.75;letter-spacing:.3px;
+  }
+
+  /* === CTA === */
+  .cta-eyebrow{
+    font-family:var(--sans);font-size:12px;
+    letter-spacing:3px;opacity:.55;
+    text-align:center;margin-bottom:24px;
+  }
+  .cta-mid{
+    font-family:var(--serif);font-weight:700;
+    font-size:22px;letter-spacing:1px;
+    text-align:center;margin-bottom:12px;
+  }
+  .cta-keyword{
+    text-align:center;margin-bottom:18px;
+  }
+  .cta-keyword .hl{
+    font-size:30px;letter-spacing:8px;
+  }
+  .cta-action{
+    font-family:var(--serif);font-weight:700;
+    font-size:18px;letter-spacing:1px;
+    text-align:center;margin-bottom:6px;
+    line-height:1.55;
+  }
+  .cta-line{
+    width:32px;height:1px;background:currentColor;
+    opacity:.35;margin:18px auto 18px;
+  }
+  .cta-sub{
+    font-family:var(--serif);
+    font-size:13.5px;line-height:1.85;letter-spacing:1px;
+    text-align:center;margin-bottom:auto;opacity:.7;
+  }
+  .cta-tags{
+    margin-top:18px;text-align:center;
+    font-family:var(--sans);font-size:11px;letter-spacing:.5px;
+    opacity:.5;
+  }
+
+  .arrow{
+    position:absolute;right:14px;top:50%;
+    transform:translateY(-50%);
+    width:32px;height:32px;border-radius:50%;
+    background:rgba(255,255,255,.6);color:var(--olive);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;backdrop-filter:blur(4px);
+    animation:nudge 1.6s ease-in-out infinite;z-index:3;
+  }
+  .bg-olive .arrow{background:rgba(237,234,227,.18);color:var(--cream);}
+  @keyframes nudge{
+    0%,100%{transform:translateY(-50%) translateX(0);}
+    50%{transform:translateY(-50%) translateX(5px);}
+  }
+
+  .footer{
+    position:absolute;left:30px;right:30px;bottom:18px;
+    display:flex;align-items:center;justify-content:space-between;
+    font-family:var(--sans);font-size:11px;letter-spacing:3px;opacity:.7;
+  }
+  .progress{
+    flex:1;margin:0 14px;height:2px;background:currentColor;
+    opacity:.25;border-radius:2px;position:relative;overflow:hidden;
+  }
+  .progress::after{
+    content:'';position:absolute;left:0;top:0;height:100%;
+    background:currentColor;opacity:1;
+    width:var(--p,14%);transition:width .45s ease;
+  }
+
+  .controls{display:flex;justify-content:center;gap:10px;padding:10px 14px 14px;}
+  .controls button{
+    border:1px solid #d6d2c6;background:#fff;
+    padding:6px 14px;border-radius:999px;
+    font-family:var(--sans);font-size:12px;
+    cursor:pointer;color:#333;transition:all .2s;
+  }
+  .controls button:hover{background:var(--olive);color:#fff;border-color:var(--olive);}
+  .dots{display:flex;align-items:center;gap:6px;margin:0 8px;}
+  .dots span{width:6px;height:6px;border-radius:50%;background:#cfcabc;transition:all .2s;}
+  .dots span.active{background:var(--olive);width:18px;border-radius:3px;}
+
+  .ig-actions{display:flex;gap:14px;padding:10px 14px 6px;font-size:18px;color:#333;}
+  .ig-actions .right{margin-left:auto;}
+  .ig-caption{padding:0 14px 14px;font-size:12px;color:#555;line-height:1.6;}
+  .ig-caption b{color:#222;}
+
+  @media(max-width:480px){
+    .ig-frame{width:100%;max-width:400px;}
+    .carousel{width:100%;max-width:400px;}
+    .slide{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ig-frame">
+  <div class="ig-header">
+    <div class="ig-avatar-small"></div>
+    <div class="ig-meta">
+      <span class="name">54jingyi</span>
+      <span class="sub">底氣實驗室 · 原創內容</span>
+    </div>
+    <div class="ig-dots">···</div>
+  </div>
+
+  <div class="carousel" id="carousel">
+    <div class="track" id="track">
+
+      <!-- 1. 封面 -->
+      <section class="slide bg-olive">
+        <div class="topbar">
+          <div class="avatar"></div>
+          <div class="handle">@54jingyi</div>
+        </div>
+        <div class="body" style="margin-top:14px;">
+          <div class="cover-eyebrow">AI 教學　·　NO.33</div>
+          <h1 class="cover-h">用 Claude<br>找出你的品牌定位</h1>
+          <div class="cover-sub">
+            不是要你去抄，<br>
+            是要你看清楚<span class="hl">沒人做的地方</span>，<br>
+            然後直接走進去。
+          </div>
+          <div class="cover-foot">底氣實驗室</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:14%;"></div>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 2. WHY 分析競品是找定位最快的路 -->
+      <section class="slide bg-cream">
+        <div class="topbar">
+          <div class="avatar"></div>
+          <div class="handle">@54jingyi</div>
+        </div>
+        <div class="eyebrow-strip">
+          <span class="eyebrow-label">WHY</span>
+          <span class="eyebrow-page">02 / 07</span>
+        </div>
+        <div class="body">
+          <h2 class="h1">分析競品，<br>是找定位最快的路</h2>
+          <p class="p">很多人一開始做帳號，都在「感覺」自己做什麼好。<br>感覺完全靠不住。</p>
+          <p class="p">競品帳號裡有現成的答案：他們做什麼、觀眾買單什麼、<span class="hl">哪個角度沒人碰</span>。</p>
+          <p class="p">與其花六個月試錯，不如花六十分鐘讀懂別人踩過的路。</p>
+          <div class="quote quote-sm">市場空白不是碰巧發現的，是分析出來的。</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:28%;"></div>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 3. STEP 01 整理競品的內容類型 -->
+      <section class="slide bg-olive">
+        <div class="topbar">
+          <div class="avatar"></div>
+          <div class="handle">@54jingyi</div>
+        </div>
+        <div class="eyebrow-strip">
+          <span class="eyebrow-label">STEP 01</span>
+          <span class="eyebrow-page">03 / 07</span>
+        </div>
+        <div class="body">
+          <h2 class="h1">整理競品<br>的內容類型</h2>
+          <p class="p">挑 3-5 個同領域帳號，把近 30 則貼文的<span class="hl">主題、格式、切角</span>記下來。</p>
+          <p class="p">不用很精細，大類就好：教學、開箱、觀點、故事、促銷，哪種最多、哪種幾乎沒有。</p>
+          <p class="p">這份清單就是你丟給 Claude 的原始材料，越完整，分析越準。</p>
+          <div class="divider-line"></div>
+          <div class="quote quote-sm">原始資料整理好，<br>AI 才有東西可以分析。</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:42%;"></div>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 4. STEP 02 丟給 Claude 做差異分析 -->
+      <section class="slide bg-cream">
+        <div class="topbar">
+          <div class="avatar"></div>
+          <div class="handle">@54jingyi</div>
+        </div>
+        <div class="eyebrow-strip">
+          <span class="eyebrow-label">STEP 02</span>
+          <span class="eyebrow-page">04 / 07</span>
+        </div>
+        <div class="body">
+          <h2 class="h1">丟給 Claude<br>做差異分析</h2>
+          <p class="p" style="margin-bottom:8px;">把整理好的清單貼進去，用這個結構下提示詞：</p>
+          <div class="prompt-box">
+            <div class="prompt-eyebrow">PROMPT 結構</div>
+            <div class="prompt-text">「以下是 X 個競品帳號的內容類型分佈。請幫我找出：①最飽和的角度、②幾乎沒人觸及的空白、③如果我的優勢是____，最適合切入哪個方向？」</div>
+          </div>
+          <p class="p" style="font-size:13.5px;">Claude 不會替你做決定，但它會把<span class="hl">你還沒看清楚的模式</span>說出來。</p>
+          <div class="quote quote-sm">好的提示詞，比好的靈感更可靠。</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:57%;"></div>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 5. STEP 03 找到沒人做的空白地帶 -->
+      <section class="slide bg-olive">
+        <div class="topbar">
+          <div class="avatar"></div>
+          <div class="handle">@54jingyi</div>
+        </div>
+        <div class="eyebrow-strip">
+          <span class="eyebrow-label">STEP 03</span>
+          <span class="eyebrow-page">05 / 07</span>
+        </div>
+        <div class="body">
+          <h2 class="h1">找到沒人做<br>的空白地帶</h2>
+          <p class="p">Claude 給你分析之後，你要問自己一個問題：「這個空白，<span class="hl">我真的有料</span>填進去嗎？」</p>
+          <p class="p">空白不等於機會，空白加上你的真實經驗，才是定位。</p>
+          <p class="p">找到交集的那個點，就是你該持續發聲的地方，別再跑去人擠人的賽道湊熱鬧了。</p>
+          <div class="quote quote-sm">定位不是選一個方向，<br>是選一個別人填不了的位子。</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:71%;"></div>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 6. CASE 我怎麼找到自己的定位 -->
+      <section class="slide bg-cream">
+        <div class="topbar">
+          <div class="avatar"></div>
+          <div class="handle">@54jingyi</div>
+        </div>
+        <div class="eyebrow-strip">
+          <span class="eyebrow-label">CASE</span>
+          <span class="eyebrow-page">06 / 07</span>
+        </div>
+        <div class="body">
+          <h2 class="h1">我怎麼找到<br>自己的定位</h2>
+          <p class="p">我分析了十幾個 AI 教學帳號，Claude 告訴我：技術教學飽和，但<span class="hl">「用 AI 建立個人品牌」</span>幾乎沒人在做。</p>
+          <p class="p">偏偏這就是我真正做過、踩過坑的事。</p>
+          <p class="p">底氣實驗室不是從靈感來的，是從一份競品清單加一次 Claude 對話，分析出來的。</p>
+          <div class="quote quote-sm">你現在讀的這個帳號，<br>就是這套方法的產物。</div>
+        </div>
+        <div class="arrow">›</div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:85%;"></div>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+      <!-- 7. CTA -->
+      <section class="slide bg-olive">
+        <div class="topbar">
+          <div class="avatar"></div>
+          <div class="handle">@54jingyi</div>
+        </div>
+        <div class="body" style="margin-top:50px;">
+          <div class="cta-eyebrow">想要提示詞？</div>
+          <div class="cta-mid">留言打下</div>
+          <div class="cta-keyword"><span class="hl">底氣</span></div>
+          <div class="cta-action">我把競品分析提示詞</div>
+          <div class="cta-action">直接傳給你</div>
+          <div class="cta-line"></div>
+          <div class="cta-sub">
+            不用加群、不用填表，<br>
+            留言就好。
+          </div>
+          <div class="cta-tags">
+            #底氣實驗室　#AI工具　#個人品牌　#競品分析　#Claude
+          </div>
+        </div>
+        <div class="footer">
+          <span>SHARE</span>
+          <div class="progress" style="--p:100%;"></div>
+          <span>SAVE</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="ig-actions">
+    <span>♡</span><span>💬</span><span>📤</span>
+    <span class="right">🔖</span>
+  </div>
+  <div class="ig-caption">
+    <b>54jingyi</b>　用 Claude 找出你的品牌定位<br>
+    分析競品不是要你抄，是看清楚沒人做的地方。<br>
+    留言「底氣」拿競品分析提示詞 →
+  </div>
+
+  <div class="controls">
+    <button id="prev">← 上一張</button>
+    <div class="dots" id="dots"></div>
+    <button id="next">下一張 →</button>
+  </div>
+</div>
+
+<script>
+  const track = document.getElementById('track');
+  const slides = track.querySelectorAll('.slide');
+  const total = slides.length;
+  const dotsWrap = document.getElementById('dots');
+  let idx = 0;
+
+  for(let i=0;i<total;i++){
+    const d=document.createElement('span');
+    if(i===0)d.classList.add('active');
+    d.addEventListener('click',()=>go(i));
+    dotsWrap.appendChild(d);
+  }
+  const dots = dotsWrap.querySelectorAll('span');
+
+  function go(i){
+    idx = Math.max(0, Math.min(total-1, i));
+    track.style.transform = `translateX(-${idx*100}%)`;
+    dots.forEach((d,j)=>d.classList.toggle('active',j===idx));
+  }
+
+  document.getElementById('prev').addEventListener('click',()=>go(idx-1));
+  document.getElementById('next').addEventListener('click',()=>go(idx+1));
+
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowLeft')go(idx-1);
+    if(e.key==='ArrowRight')go(idx+1);
+  });
+
+  let startX=0, dx=0, dragging=false;
+  const carousel=document.getElementById('carousel');
+  const onStart=(x)=>{startX=x;dragging=true;dx=0;};
+  const onMove=(x)=>{if(dragging)dx=x-startX;};
+  const onEnd=()=>{
+    if(!dragging)return;
+    if(Math.abs(dx)>50){ dx<0?go(idx+1):go(idx-1); }
+    dragging=false;dx=0;
+  };
+  carousel.addEventListener('mousedown',e=>onStart(e.clientX));
+  carousel.addEventListener('mousemove',e=>onMove(e.clientX));
+  carousel.addEventListener('mouseup',onEnd);
+  carousel.addEventListener('mouseleave',onEnd);
+  carousel.addEventListener('touchstart',e=>onStart(e.touches[0].clientX),{passive:true});
+  carousel.addEventListener('touchmove',e=>onMove(e.touches[0].clientX),{passive:true});
+  carousel.addEventListener('touchend',onEnd);
+</script>
+</body>
+</html>
